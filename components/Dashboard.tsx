@@ -136,21 +136,22 @@ export default function Dashboard({ run, aiEnabled = false }: Props) {
   const reqId = useRef(0);
   const [demo, setDemo] = useState<{ present: boolean | null; busy: boolean; note: string }>({ present: null, busy: false, note: "" });
 
-  const go = useCallback(async (req: AskRequest & { useAI?: boolean }, isEdit = false) => {
+  // isEdit: filters changed by hand. refresh: same filters re-run (Refresh link, demo buttons), so nothing was edited.
+  const go = useCallback(async (req: AskRequest & { useAI?: boolean }, isEdit = false, refresh = false) => {
     const id = ++reqId.current;
     setBusy(true); setErr(null);
     try {
       const r = await run(req);
       if (id !== reqId.current) return;
       if ((r as unknown as { error?: string }).error) throw new Error((r as unknown as { error: string }).error);
-      if (isEdit && res) { r.spans = res.spans; r.question = res.question; r.unused = res.unused; }
-      setRes(r); setEdited(isEdit); setAsOf(new Date().toLocaleTimeString());
+      if ((isEdit || refresh) && res) { r.spans = res.spans; r.question = res.question; r.unused = res.unused; }
+      setRes(r); setEdited(refresh ? edited : isEdit); setAsOf(new Date().toLocaleTimeString());
     } catch (e) {
       if (id === reqId.current) setErr(e instanceof Error ? e.message : String(e));
     } finally {
       if (id === reqId.current) setBusy(false);
     }
-  }, [run, res]);
+  }, [run, res, edited]);
 
   useEffect(() => { go({ question: EXAMPLES[0] }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -168,7 +169,7 @@ export default function Dashboard({ run, aiEnabled = false }: Props) {
       setDemo({ present: Boolean(j.present), busy: false,
         note: action === "add" ? "Added 1 test ad to the database: Data Analyst, Denver CO, mid-senior, $95k–$115k, 100 views, 10 applications."
                                : "Deleted the test ad from the database. Its pay row was deleted with it." });
-      if (res) await go({ filters: res.filters }, true);
+      if (res) await go({ filters: res.filters }, false, true);
     } catch (e) {
       setDemo((d) => ({ ...d, busy: false, note: `Couldn't change the data: ${e instanceof Error ? e.message : String(e)}` }));
     }
@@ -219,7 +220,7 @@ export default function Dashboard({ run, aiEnabled = false }: Props) {
               {edited && <p className="unused">Filters edited by hand. Struck-through phrases no longer apply.</p>}
               <p className="timing">
                 {count(total)} postings, {Object.keys(res.sql).length} live queries in {res.ms} ms, as of {asOf}.{" "}
-                <button className="linkish" onClick={() => go({ filters: res.filters }, true)} disabled={busy}>Refresh</button>
+                <button className="linkish" onClick={() => go({ filters: res.filters }, false, true)} disabled={busy}>Refresh</button>
               </p>
               <div className="demo-bar">
                 <span className="demo-label">Live data test</span>
