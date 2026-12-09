@@ -91,5 +91,24 @@
   "files": [
    "description_pay/00.json"
   ]
+ },
+ "postings_2026": {
+  "rows": 311270,
+  "files": [
+   "postings_2026/00.json",
+   "postings_2026/01.json",
+   "postings_2026/02.json",
+   "postings_2026/03.json",
+   "postings_2026/04.json",
+   "postings_2026/05.json",
+   "postings_2026/06.json",
+   "postings_2026/07.json",
+   "postings_2026/08.json",
+   "postings_2026/09.json",
+   "postings_2026/10.json",
+   "postings_2026/11.json",
+   "postings_2026/12.json",
+   "postings_2026/13.json"
+  ]
  }
 }
