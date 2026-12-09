@@ -1,5 +1,5 @@
-data/
-prep/
-sql/
+/data/
+/prep/
+/sql/
 *.md
 !README.md
