@@ -1,0 +1,95 @@
+{
+ "postings": {
+  "rows": 123849,
+  "files": [
+   "postings/00.json",
+   "postings/01.json",
+   "postings/02.json",
+   "postings/03.json",
+   "postings/04.json",
+   "postings/05.json",
+   "postings/06.json",
+   "postings/07.json",
+   "postings/08.json",
+   "postings/09.json",
+   "postings/10.json",
+   "postings/11.json",
+   "postings/12.json",
+   "postings/13.json",
+   "postings/14.json",
+   "postings/15.json",
+   "postings/16.json",
+   "postings/17.json"
+  ]
+ },
+ "salaries": {
+  "rows": 40785,
+  "files": [
+   "salaries/00.json",
+   "salaries/01.json"
+  ]
+ },
+ "job_skills": {
+  "rows": 213768,
+  "files": [
+   "job_skills/00.json",
+   "job_skills/01.json"
+  ]
+ },
+ "job_industries": {
+  "rows": 164808,
+  "files": [
+   "job_industries/00.json",
+   "job_industries/01.json"
+  ]
+ },
+ "benefits": {
+  "rows": 67943,
+  "files": [
+   "benefits/00.json"
+  ]
+ },
+ "industries": {
+  "rows": 422,
+  "files": [
+   "industries/00.json"
+  ]
+ },
+ "skills": {
+  "rows": 35,
+  "files": [
+   "skills/00.json"
+  ]
+ },
+ "employee_counts": {
+  "rows": 35787,
+  "files": [
+   "employee_counts/00.json"
+  ]
+ },
+ "company_specialities": {
+  "rows": 169387,
+  "files": [
+   "company_specialities/00.json",
+   "company_specialities/01.json"
+  ]
+ },
+ "companies": {
+  "rows": 24473,
+  "files": [
+   "companies/00.json"
+  ]
+ },
+ "company_industries": {
+  "rows": 24375,
+  "files": [
+   "company_industries/00.json"
+  ]
+ },
+ "description_pay": {
+  "rows": 37588,
+  "files": [
+   "description_pay/00.json"
+  ]
+ }
+}
