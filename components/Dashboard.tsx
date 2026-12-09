@@ -134,6 +134,7 @@ export default function Dashboard({ run, aiEnabled = false }: Props) {
   const [asOf, setAsOf] = useState<string>("");
   const tip = useTip();
   const reqId = useRef(0);
+  const [demo, setDemo] = useState<{ present: boolean | null; busy: boolean; note: string }>({ present: null, busy: false, note: "" });
 
   const go = useCallback(async (req: AskRequest & { useAI?: boolean }, isEdit = false) => {
     const id = ++reqId.current;
@@ -152,6 +153,26 @@ export default function Dashboard({ run, aiEnabled = false }: Props) {
   }, [run, res]);
 
   useEffect(() => { go({ question: EXAMPLES[0] }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    fetch("/api/demo", { cache: "no-store" }).then((r) => r.json()).then((j) => setDemo((d) => ({ ...d, present: Boolean(j.present) }))).catch(() => {});
+  }, []);
+
+  // Adds or removes the one test posting in the database, then re-runs the current question so the change shows.
+  const changeData = async (action: "add" | "remove") => {
+    setDemo((d) => ({ ...d, busy: true, note: "" }));
+    try {
+      const r = await fetch("/api/demo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }), cache: "no-store" });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      setDemo({ present: Boolean(j.present), busy: false,
+        note: action === "add" ? "Added 1 test ad to the database: Data Analyst, Denver CO, mid-senior, $95k–$115k, 100 views, 10 applications."
+                               : "Deleted the test ad from the database. Its pay row was deleted with it." });
+      if (res) await go({ filters: res.filters }, true);
+    } catch (e) {
+      setDemo((d) => ({ ...d, busy: false, note: `Couldn't change the data: ${e instanceof Error ? e.message : String(e)}` }));
+    }
+  };
 
   const s = res?.data.summary?.[0] ?? {};
   const total = n(s.postings);
@@ -200,6 +221,13 @@ export default function Dashboard({ run, aiEnabled = false }: Props) {
                 {count(total)} postings, {Object.keys(res.sql).length} live queries in {res.ms} ms, as of {asOf}.{" "}
                 <button className="linkish" onClick={() => go({ filters: res.filters }, true)} disabled={busy}>Refresh</button>
               </p>
+              <div className="demo-bar">
+                <span className="demo-label">Live data test</span>
+                <button type="button" className="example" onClick={() => changeData("add")} disabled={demo.busy || busy || demo.present === true}>Add a test job ad</button>
+                <button type="button" className="example" onClick={() => changeData("remove")} disabled={demo.busy || busy || demo.present === false}>Delete the test job ad</button>
+                <span className="demo-state">{demo.busy ? "Writing to the database…" : demo.present ? "Test ad is in the database" : demo.present === false ? "No test ad in the database" : ""}</span>
+                {demo.note && <p className="demo-note">{demo.note}</p>}
+              </div>
             </div>
             <SqlView res={res} />
           </section>
