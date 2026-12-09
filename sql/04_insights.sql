@@ -6,6 +6,12 @@
 -- posted range, USD, $15k to $1M a year ("benchmark-eligible").
 -- =====================================================================================
 
+-- pay rule added after the first load: a range whose top is more than 4x its bottom is almost
+-- always a typo (e.g. $100k-$1,220k), so it is kept but not used for benchmarks (idempotent)
+update core.compensation
+set is_benchmark_eligible = false, exclusion_reason = 'range wider than 4x (likely a typo)'
+where is_benchmark_eligible and annual_min > 0 and annual_max > 4 * annual_min;
+
 -- ---- one wide row per posting: the base every insight and the dashboard filter on ------------
 create or replace view analytics.v_postings as
 select p.job_id, p.title, p.role_family, p.experience_level, p.experience_level_source,

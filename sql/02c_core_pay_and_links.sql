@@ -37,11 +37,13 @@ insert into core.compensation
 select a.job_id, 'pay_field', a.pay_period, a.currency, a.compensation_type,
        a.min_salary, a.med_salary, a.max_salary,
        round(least(a.a_min, coalesce(a.a_max, a.a_min))), round(a.a_mid), round(greatest(a.a_max, coalesce(a.a_min, a.a_max))),
-       (a.currency = 'USD' and a.a_mid between 15000 and 1000000 and coalesce(a.max_salary >= a.min_salary, true)),
+       (a.currency = 'USD' and a.a_mid between 15000 and 1000000 and coalesce(a.max_salary >= a.min_salary, true)
+        and coalesce(a.max_salary <= 4 * a.min_salary, true)),
        case when a.currency <> 'USD' then 'non-USD currency'
             when a.a_mid < 15000 then 'below $15k a year after annualizing'
             when a.a_mid > 1000000 then 'above $1M a year after annualizing'
-            when a.max_salary < a.min_salary then 'max below min' end
+            when a.max_salary < a.min_salary then 'max below min'
+            when a.max_salary > 4 * a.min_salary then 'range wider than 4x (likely a typo)' end
 from annual a join core.postings p using (job_id);
 
 insert into core.compensation (job_id, source, pay_period, annual_min, annual_mid, annual_max, is_benchmark_eligible)
