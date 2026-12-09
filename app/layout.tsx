@@ -17,11 +17,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="topbar">
           <div className="topbar-in">
-            <Link href="/" className="brand">Harbor Talent Partners</Link>
+            <Link href="/" className="brand" prefetch={false}>Harbor Talent Partners</Link>
             <nav aria-label="Dashboards">
-              <Link href="/">Market dashboard</Link>
-              <Link href="/hiring">Hiring outcomes <span className="tag">sample data</span></Link>
-              <Link href="/data">Data quality</Link>
+              <Link href="/" prefetch={false}>Market dashboard</Link>
+              <Link href="/hiring" prefetch={false}>Hiring outcomes <span className="tag">sample data</span></Link>
+              <Link href="/data" prefetch={false}>Data quality</Link>
             </nav>
           </div>
         </header>

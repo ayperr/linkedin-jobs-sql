@@ -15,7 +15,7 @@ function getPool() {
   pool = new Pool({
     connectionString: cs.replace(/[?&]sslmode=[^&]*/g, ""),
     ssl: local ? undefined : { rejectUnauthorized: false },
-    max: 8,
+    max: 3, // Supabase's free-tier pooler is small; serverless instances each hold their own pool
     query_timeout: 20000, // client-side; poolers reject a statement_timeout startup parameter
   });
   return pool;

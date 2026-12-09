@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { exec } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -6,12 +7,22 @@ type Row = Record<string, unknown>;
 const n = (v: unknown) => Number(v ?? 0);
 const fmt = (v: unknown, unit: unknown) => (unit === "%" ? `${n(v)}%` : `${n(v).toLocaleString("en-US")} ${unit}`);
 
+// These views scan every raw table, so they are slow on Supabase's free tier. The raw files never change,
+// so the results are cached and the SQL re-runs at most every 10 minutes. The market dashboard stays fully live.
+// Queries run one after another so this page never holds more than one database connection.
+const loadDataQuality = unstable_cache(
+  async () => {
+    const score = await exec(`SELECT * FROM analytics.data_quality_scorecard ORDER BY id`, []);
+    const audit = await exec(`SELECT * FROM core.load_audit`, []);
+    const states = await exec(`SELECT * FROM analytics.pay_disclosure_2024_vs_2026 ORDER BY change_pts DESC`, []).catch(() => [] as Row[]);
+    return [score, audit, states] as const;
+  },
+  ["data-quality-v1"],
+  { revalidate: 600 },
+);
+
 export default async function DataQuality() {
-  const [score, audit, states] = await Promise.all([
-    exec(`SELECT * FROM analytics.data_quality_scorecard ORDER BY id`, []),
-    exec(`SELECT * FROM core.load_audit`, []),
-    exec(`SELECT * FROM analytics.pay_disclosure_2024_vs_2026 ORDER BY change_pts DESC`, []).catch(() => [] as Row[]),
-  ]);
+  const [score, audit, states] = await loadDataQuality();
   return (
     <div className="page">
       <div className="page-head">
